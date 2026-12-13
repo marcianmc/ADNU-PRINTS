@@ -24,7 +24,7 @@ if ($account):
     );
 
     $accountRole = htmlspecialchars(
-        ucfirst($account['role']), ENT_QUOTES, 'UTF-8'
+        ($account['role'] === 'admin' ? 'Administrator' : 'User'), ENT_QUOTES, 'UTF-8'
     );
 
     $accountInitial = htmlspecialchars(

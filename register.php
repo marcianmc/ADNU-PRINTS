@@ -7,10 +7,7 @@ if(isset($_POST['register'])){
 
     $fullname = mysqli_real_escape_string($conn, $_POST['fullname']);
     $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $requested_role = $_POST['role'] ?? 'student';
-$role = in_array($requested_role, ['student', 'faculty'], true)
-    ? $requested_role
-    : 'student';
+    $role = 'student';
 
     $password = password_hash(
         $_POST['password'],
@@ -50,10 +47,8 @@ $role = in_array($requested_role, ['student', 'faculty'], true)
 
         if(mysqli_query($conn,$sql)){
 
-            $message = "
-            <div class='alert alert-success'>
-                Registration Successful!
-            </div>";
+            header("Location: login.php?registered=1");
+exit();
 
         }else{
 
@@ -554,30 +549,7 @@ body {
 
                 </div>
 
-                <div class="mb-3">
-
-                    <label for="role" class="form-label">
-                        Account Type
-                    </label>
-
-                    <select
-                        id="role"
-                        name="role"
-                        class="form-select"
-                        required
-                    >
-
-                        <option value="student">
-                            Student
-                        </option>
-
-                        <option value="faculty">
-                            Faculty
-                        </option>
-
-                    </select>
-
-                </div>
+                
 
                 <div class="mb-4">
 

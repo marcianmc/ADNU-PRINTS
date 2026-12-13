@@ -591,7 +591,12 @@ body {
                 Log in to your Campus Prints account.
             </p>
 
-            <?php echo $message; ?>
+            <?php if (($_GET['registered'] ?? '') === '1'): ?>
+<div class="alert alert-success" role="status">
+    Account created successfully! You may now log in.
+</div>
+<?php endif; ?>
+<?php echo $message; ?>
 
             <form method="POST">
 
