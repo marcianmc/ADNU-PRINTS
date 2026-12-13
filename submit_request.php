@@ -6,143 +6,253 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
-include 'config/database.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/config/document_analyzer.php';
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 $message = "";
 
-if (isset($_POST['submit_request'])) {
+if (isset($_SESSION['print_success'])) {
+    $message = '<div class="alert alert-success">' .
+        htmlspecialchars($_SESSION['print_success'], ENT_QUOTES, 'UTF-8') .
+        '</div>';
+    unset($_SESSION['print_success']);
+}
 
-    $user_id = (int) $_SESSION['user_id'];
-    $copies = filter_var($_POST['copies'] ?? null, FILTER_VALIDATE_INT);
-    $pages = filter_var($_POST['pages'] ?? null, FILTER_VALIDATE_INT);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $paper_size = $_POST['paper_size'] ?? '';
-    $color_mode = $_POST['color_mode'] ?? '';
-    $print_type = $_POST['print_type'] ?? '';
-    $orientation = $_POST['orientation'] ?? '';
+    $savedFiles = [];
+    $transaction = false;
+    $locked = false;
 
-    $error = "";
+    try {
 
-    if (!$copies || !$pages || $copies < 1 || $pages < 1 || $copies > 100 || $pages > 1000) {
-        $error = "Please enter valid copies (1-100) and pages (1-1000).";
-    }
-
-    if (
-        !in_array($paper_size, ['A4', 'Letter', 'Legal'], true) ||
-        !in_array($color_mode, ['Black & White', 'Colored'], true) ||
-        !in_array($print_type, ['Single Sided', 'Double Sided'], true) ||
-        !in_array($orientation, ['Portrait', 'Landscape'], true)
-    ) {
-        $error = "Invalid printing options.";
-    }
-
-    if (!isset($_FILES['document']) || $_FILES['document']['error'] !== UPLOAD_ERR_OK) {
-        $error = "Please select a valid document to upload.";
-    }
-
-    if (!$error) {
-        $file = $_FILES['document'];
-        $filename = basename(str_replace('\\', '/', $file['name']));
-        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-        $allowed = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
-        $max_size = 10 * 1024 * 1024;
-
-        if (!in_array($extension, $allowed, true)) {
-            $error = "Only PDF, DOC, DOCX, JPG, JPEG, and PNG files are allowed.";
-        } elseif ($file['size'] <= 0 || $file['size'] > $max_size) {
-            $error = "The file must be smaller than 10 MB.";
-        } elseif (!is_uploaded_file($file['tmp_name'])) {
-            $error = "Invalid document upload.";
-        }
-    }
-
-    if (!$error) {
-        $estimated_cost = $pages * $copies *
-            ($color_mode === 'Colored' ? 5 : 1);
-
-        $upload_dir = __DIR__ . "/uploads/";
-
-        if (!is_dir($upload_dir) && !mkdir($upload_dir, 0755, true)) {
-            $error = "Upload folder could not be created.";
+        if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
+            throw new RuntimeException('Invalid request token.');
         }
 
-        if (!$error) {
-            $new_filename = bin2hex(random_bytes(16)) . "." . $extension;
-            $file_path = $upload_dir . $new_filename;
+        $user_id = (int) $_SESSION['user_id'];
 
-            if (!move_uploaded_file($file['tmp_name'], $file_path)) {
-                $error = "Could not save your document. Please try again.";
-            } else {
-                try {
-                    $queue_result = mysqli_query(
-                        $conn,
-                        "SELECT COALESCE(MAX(queue_number), 0) + 1 AS next_queue FROM print_requests"
-                    );
+        $copies = filter_var(
+            $_POST['copies'] ?? null,
+            FILTER_VALIDATE_INT
+        );
 
-                    if (!$queue_result) {
-                        throw new Exception("Queue query failed");
-                    }
+        $paper_size = $_POST['paper_size'] ?? '';
+        $color_mode = $_POST['color_mode'] ?? '';
+        $print_type = $_POST['print_type'] ?? '';
+        $orientation = $_POST['orientation'] ?? '';
+        $payment_method = $_POST['payment_method'] ?? '';
 
-                    $queue_data = mysqli_fetch_assoc($queue_result);
-                    $queue_number = (int) $queue_data['next_queue'];
+        if (!$copies || $copies < 1 || $copies > 100) {
+            throw new RuntimeException('Invalid number of copies.');
+        }
 
-                    $sql = "INSERT INTO print_requests
-                        (user_id, filename, file_path, copies,
-                         paper_size, color_mode, pages, print_type,
-                         orientation, queue_number, estimated_cost)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        if (
+            !in_array($paper_size, ['A4', 'Letter', 'Legal'], true) ||
+            !in_array($color_mode, ['Black & White', 'Colored'], true) ||
+            !in_array($print_type, ['Single Sided', 'Double Sided'], true) ||
+            !in_array($orientation, ['Portrait', 'Landscape'], true) ||
+            !in_array($payment_method, ['Cash', 'GCash'], true)
+        ) {
+            throw new RuntimeException('Invalid printing or payment options.');
+        }
 
-                    $stmt = mysqli_prepare($conn, $sql);
+        $files = $_FILES['documents'] ?? null;
 
-                    if (!$stmt) {
-                        throw new Exception("Prepare failed");
-                    }
+        if (!$files || !is_array($files['name'])) {
+            throw new RuntimeException('Please upload documents.');
+        }
 
-                    mysqli_stmt_bind_param(
-                        $stmt,
-                        "issississid",
-                        $user_id,
-                        $filename,
-                        $file_path,
-                        $copies,
-                        $paper_size,
-                        $color_mode,
-                        $pages,
-                        $print_type,
-                        $orientation,
-                        $queue_number,
-                        $estimated_cost
-                    );
+        $count = count($files['name']);
 
-                    if (!mysqli_stmt_execute($stmt)) {
-                        throw new Exception("Insert failed");
-                    }
+        if ($count < 1 || $count > 5) {
+            throw new RuntimeException('Upload between 1 and 5 documents.');
+        }
 
-                    mysqli_stmt_close($stmt);
+        $documents = [];
+        $totalPages = 0;
+        $totalCost = 0;
+        $rate = $color_mode === 'Colored' ? 5 : 1;
+        $batch_id = bin2hex(random_bytes(16));
 
-                    $message = '<div class="alert alert-success">
-                        Request Submitted Successfully!<br>
-                        Queue Number: <strong>' . $queue_number . '</strong><br>
-                        Estimated Cost: <strong>&#8369;' .
-                        number_format($estimated_cost, 2) . '</strong>
-                        <br><a href="queue.php">Queue Monitor</a>
-                        </div>';
+        for ($i = 0; $i < $count; $i++) {
 
-                } catch (Throwable $e) {
-                    error_log("Print request failed: " . $e->getMessage());
+            $file = [];
 
-                    if (is_file($file_path)) {
-                        unlink($file_path);
-                    }
+            foreach (['name', 'tmp_name', 'size', 'error', 'type'] as $key) {
+                $file[$key] = $files[$key][$i];
+            }
 
-                    $error = "Could not save your request. Please try again.";
-                }
+            $info = analyzeDocument($file);
+            $info['tmp_name'] = $file['tmp_name'];
+
+            $totalPages += $info['pages'];
+            $documents[] = $info;
+        }
+
+        if ($totalPages > 1000) {
+            throw new RuntimeException('Maximum total is 1000 pages.');
+        }
+
+        $upload_dir = __DIR__ . '/uploads/';
+
+        if (!is_dir($upload_dir) &&
+            !mkdir($upload_dir, 0755, true)) {
+            throw new RuntimeException('Upload directory unavailable.');
+        }
+
+        $lockResult = $conn->query(
+            "SELECT GET_LOCK('adnu_prints_queue_v2', 10) AS acquired"
+        );
+
+        $lockRow = $lockResult->fetch_assoc();
+
+        if ((int) $lockRow['acquired'] !== 1) {
+            throw new RuntimeException('Queue busy. Please try again.');
+        }
+
+        $locked = true;
+
+        $conn->begin_transaction();
+        $transaction = true;
+
+        $queueResult = $conn->query(
+            "SELECT COALESCE(MAX(queue_number), 0) + 1 AS next_queue
+             FROM print_requests"
+        );
+
+        $queue_number = (int) $queueResult->fetch_assoc()['next_queue'];
+        $firstQueue = $queue_number;
+
+        $sql = "INSERT INTO print_requests
+            (user_id, filename, file_path, copies, paper_size,
+             color_mode, pages, print_type, orientation,
+             queue_number, estimated_cost, payment_method,
+             payment_status, batch_id, payment_reference)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        $stmt = $conn->prepare($sql);
+
+        if (!$stmt) {
+            throw new Exception('Prepare failed.');
+        }
+
+        $payment_reference = null;
+
+if ($payment_method === 'GCash') {
+
+    $reference = $_POST['payment_reference'] ?? '';
+
+    if (!is_string($reference)) {
+        throw new RuntimeException('Invalid payment reference.');
+    }
+
+    $payment_reference = trim($reference);
+
+    if ($payment_reference === '' ||
+        strlen($payment_reference) > 100) {
+        throw new RuntimeException(
+            'Enter a valid GCash reference number.'
+        );
+    }
+}
+
+$payment_status = $payment_method === 'GCash'
+    ? 'For Verification'
+    : 'Unpaid';
+
+        foreach ($documents as $document) {
+
+            $filename = $document['filename'];
+            $pages = $document['pages'];
+
+            $file_path = $upload_dir .
+                bin2hex(random_bytes(16)) .
+                '.' . $document['extension'];
+
+            if (!move_uploaded_file(
+                $document['tmp_name'],
+                $file_path
+            )) {
+                throw new RuntimeException('Could not save document.');
+            }
+
+            $savedFiles[] = $file_path;
+
+            $estimated_cost = $pages * $copies * $rate;
+            $totalCost += $estimated_cost;
+
+            $stmt->bind_param(
+                "issississidssss",
+                $user_id,
+                $filename,
+                $file_path,
+                $copies,
+                $paper_size,
+                $color_mode,
+                $pages,
+                $print_type,
+                $orientation,
+                $queue_number,
+                $estimated_cost,
+                $payment_method,
+                $payment_status,
+                $batch_id,
+                $payment_reference
+            );
+
+            if (!$stmt->execute()) {
+                throw new Exception('Insert failed.');
+            }
+
+            $queue_number++;
+        }
+
+        $stmt->close();
+        $conn->commit();
+        $transaction = false;
+        $savedFiles = [];
+
+        $conn->query("SELECT RELEASE_LOCK('adnu_prints_queue_v2')");
+        $locked = false;
+
+        $_SESSION['print_success'] =
+            'Request submitted successfully! ' .
+            $count . ' file(s), ' .
+            $totalPages . ' document page(s). Total: PHP ' .
+            number_format($totalCost, 2) .
+            '. First queue number: ' . $firstQueue .
+            '. Payment: ' . $payment_method;
+
+        header('Location: submit_request.php');
+        exit();
+
+    } catch (Throwable $e) {
+
+        if ($transaction) {
+            $conn->rollback();
+        }
+
+        foreach ($savedFiles as $savedFile) {
+            if (is_file($savedFile)) {
+                unlink($savedFile);
             }
         }
-    }
 
-    if ($error) {
+        if ($locked) {
+            $conn->query("SELECT RELEASE_LOCK('adnu_prints_queue_v2')");
+        }
+
+        error_log($e->getMessage());
+
+        $error = get_class($e) === RuntimeException::class
+            ? $e->getMessage()
+            : 'Unable to save print request.';
+
         $message = '<div class="alert alert-danger">' .
             htmlspecialchars($error, ENT_QUOTES, 'UTF-8') .
             '</div>';
@@ -665,6 +775,7 @@ Queue Monitor</a>
 <a href="history.php">
 Transaction History</a>
 
+<?php include __DIR__ . "/components/account_details.php"; ?>
 <a href="logout.php">
 Logout</a>
 
@@ -690,7 +801,11 @@ Upload your document and configure your printing preferences.
 
 <?php echo $message; ?>
 
-<form method="POST" enctype="multipart/form-data">
+<form method="POST" enctype="multipart/form-data" id="printForm">
+
+<input type="hidden" name="csrf_token"
+value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
 
 <div class="row">
 
@@ -707,9 +822,16 @@ Document Upload
 <input
 type="file"
 id="document"
-name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+name="documents[]" accept=".pdf,.jpg,.jpeg,.png" multiple
 class="form-control"
 required>
+<p class="text-muted mt-3 mb-1">
+PDF, JPG, JPEG, PNG. Maximum 5 files, 10 MB each.
+</p>
+
+<div id="documentStatus" class="mt-3" role="status"></div>
+<div id="documentList" class="text-start mt-3"></div>
+
 </div>
 
 </div>
@@ -735,15 +857,10 @@ required>
 </div>
 
 <div class="col-md-6 mb-3">
-<label>Pages</label>
-<input
-type="number"
-id="pages"
-name="pages" max="1000"
-value="1"
-min="1"
-class="form-control"
-required>
+<label>Detected Pages</label>
+<input type="number" id="pages" value="0"
+class="form-control" readonly>
+<small class="text-muted">Automatically detected</small>
 </div>
 
 <div class="col-md-6 mb-3">
@@ -799,9 +916,19 @@ class="form-select">
 
 <div class="col-lg-4">
 
-<div class="card summary-box p-4">
+<div class="card summary-box p-4" id="requestSummary" hidden>
 
 <h3 class="mb-4">Request Summary</h3>
+
+<div class="summary-item">
+<span>Uploaded Files</span>
+<strong id="summaryFiles">0</strong>
+</div>
+
+<div class="summary-item">
+<span>Total Printed Pages</span>
+<strong id="summaryPrintedPages">0</strong>
+</div>
 
 <div class="summary-item">
 <span>Copies</span>
@@ -852,9 +979,60 @@ Estimated Cost
 Updates automatically
 </small>
 
-<button
-type="submit"
-name="submit_request"
+<hr>
+
+<label for="payment_method">Payment Method</label>
+
+<select name="payment_method" id="payment_method"
+class="form-select mb-3" required>
+<option value="Cash">Cash - Pay upon pickup</option>
+<option value="GCash">GCash - Manual verification</option>
+</select>
+
+<div id="gcashNotice" class="border rounded p-3 mb-3" hidden>
+
+    <div class="text-center">
+
+        <div class="rounded p-2 mb-3"
+             style="background:#007DFF;color:white;font-weight:bold;">
+            GCash Payment
+        </div>
+
+        <img src="assets/images/gcash-qr.png"
+             alt="GCash Payment QR Code"
+             style="width:200px;max-width:100%;background:white;padding:10px;border-radius:10px;">
+
+        <p class="mt-3 mb-1">Total Amount to Pay</p>
+
+        <h3 class="text-success fw-bold">
+            &#8369;<span id="gcashAmount">0.00</span>
+        </h3>
+
+        <p class="text-muted">
+            Scan the QR code using GCash and enter
+            the exact amount shown above.
+        </p>
+
+    </div>
+
+    <label for="payment_reference">
+        GCash Reference Number
+    </label>
+
+    <input type="text"
+           id="payment_reference"
+           name="payment_reference"
+           maxlength="100"
+           class="form-control"
+           placeholder="Enter transaction reference"
+           disabled>
+
+    <small class="text-muted">
+        Payment is subject to administrator verification.
+    </small>
+
+</div>
+<button type="submit" name="submit_request" id="submitPrintButton" disabled
 class="btn btn-submit text-white mt-4">
 
 Submit Request
@@ -877,62 +1055,188 @@ Submit Request
 
 </div>
 <script>
+const documentInput = document.getElementById("document");
+const summary = document.getElementById("requestSummary");
+const statusBox = document.getElementById("documentStatus");
+const documentList = document.getElementById("documentList");
+const submitButton = document.getElementById("submitPrintButton");
 
-function updateSummary(){
+let detectedPages = 0;
+let detectedFiles = 0;
+let analysisVersion = 0;
 
-    let copies =
-        parseInt(document.getElementById("copies").value) || 1;
+function updateSummary() {
 
-    let pages =
-        parseInt(document.getElementById("pages").value) || 1;
+    const copies = Number(document.getElementById("copies").value);
+    const paper = document.getElementById("paper_size").value;
+    const color = document.getElementById("color_mode").value;
+    const orientation = document.getElementById("orientation").value;
+    const printType = document.getElementById("print_type").value;
 
-    let paper =
-        document.getElementById("paper_size").value;
+    const validCopies =
+        Number.isInteger(copies) && copies >= 1 && copies <= 100;
 
-    let color =
-        document.getElementById("color_mode").value;
+    const price = color === "Colored" ? 5 : 1;
+    const printedPages = validCopies ? copies * detectedPages : 0;
 
-    let orientation =
-        document.getElementById("orientation").value;
+    document.getElementById("summaryCopies").textContent = copies;
+    document.getElementById("summaryFiles").textContent = detectedFiles;
+    document.getElementById("summaryPages").textContent = detectedPages;
+    document.getElementById("summaryPrintedPages").textContent = printedPages;
+    document.getElementById("summaryPaper").textContent = paper;
+    document.getElementById("summaryColor").textContent = color;
+    document.getElementById("summaryOrientation").textContent = orientation;
+    document.getElementById("summaryPrintType").textContent = printType;
 
-    let printType =
-        document.getElementById("print_type").value;
+    document.getElementById("pricePerPage").textContent =
+        "\u20B1" + price.toFixed(2);
 
-    let price = color === "Colored" ? 5 : 1;
+    document.getElementById("estimatedCost").textContent =
+        (printedPages * price).toFixed(2);
 
-    let cost = copies * pages * price;
+    submitButton.disabled = detectedPages === 0 || !validCopies;
 
-    document.getElementById("summaryCopies").innerText = copies;
-    document.getElementById("summaryPages").innerText = pages;
-    document.getElementById("summaryPaper").innerText = paper;
-    document.getElementById("summaryColor").innerText = color;
-    document.getElementById("summaryOrientation").innerText = orientation;
-    document.getElementById("summaryPrintType").innerText = printType;
-
-    document.getElementById("pricePerPage").innerText =
-        "\u20B1" + price;
-
-    document.getElementById("estimatedCost").innerText =
-        cost.toFixed(2);
+    document.getElementById("gcashNotice").hidden =
+        document.getElementById("payment_method").value !== "GCash";
 }
 
-document.querySelectorAll(
-'input, select'
-).forEach(function(element){
+documentInput.addEventListener("change", async function () {
 
-    element.addEventListener(
-        'input',
-        updateSummary
+    const version = ++analysisVersion;
+
+    detectedPages = 0;
+    detectedFiles = 0;
+
+    summary.hidden = true;
+    submitButton.disabled = true;
+    documentList.replaceChildren();
+    statusBox.textContent = "";
+    document.getElementById("pages").value = 0;
+
+    const files = Array.from(this.files);
+
+    if (!files.length) return;
+
+    if (files.length > 5 ||
+        files.some(file => file.size > 10 * 1024 * 1024)) {
+
+        statusBox.textContent =
+            "Select up to 5 files, maximum 10 MB each.";
+
+        return;
+    }
+
+    statusBox.textContent = "Analyzing documents...";
+
+    const formData = new FormData();
+
+    formData.append(
+        "csrf_token",
+        document.querySelector('[name="csrf_token"]').value
     );
 
-    element.addEventListener(
-        'change',
-        updateSummary
-    );
+    files.forEach(file => {
+        formData.append("documents[]", file);
+    });
 
+    try {
+
+        const response = await fetch("analyze_documents.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (version !== analysisVersion) return;
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Analysis failed.");
+        }
+
+        detectedPages = result.total_pages;
+        detectedFiles = result.file_count;
+
+        result.documents.forEach(file => {
+
+            const item = document.createElement("div");
+
+            item.className = "border rounded p-2 mb-2";
+
+            item.textContent =
+                file.filename + " - " + file.pages + " page(s)";
+
+            documentList.appendChild(item);
+        });
+
+        document.getElementById("pages").value = detectedPages;
+
+        statusBox.textContent =
+            detectedFiles + " file(s) analyzed successfully.";
+
+        summary.hidden = false;
+
+        updateSummary();
+
+    } catch (error) {
+
+        if (version !== analysisVersion) return;
+
+        statusBox.textContent = error.message;
+
+        submitButton.disabled = true;
+    }
 });
 
+document.querySelectorAll(
+    "#copies, #paper_size, #color_mode, #print_type, #orientation, #payment_method"
+).forEach(element => {
+    element.addEventListener("input", updateSummary);
+    element.addEventListener("change", updateSummary);
+});
+
+document.getElementById("printForm").addEventListener(
+    "submit",
+    function(event) {
+        if (submitButton.disabled || detectedPages === 0) {
+            event.preventDefault();
+        }
+    }
+);
+
 updateSummary();
+
+function syncGCashPayment() {
+
+    const isGCash =
+        document.getElementById("payment_method").value === "GCash";
+
+    const reference =
+        document.getElementById("payment_reference");
+
+    reference.required = isGCash;
+    reference.disabled = !isGCash;
+
+    document.getElementById("gcashAmount").textContent =
+        document.getElementById("estimatedCost").textContent;
+}
+
+document.getElementById("printForm")
+    .addEventListener("input", syncGCashPayment);
+
+document.getElementById("printForm")
+    .addEventListener("change", syncGCashPayment);
+
+new MutationObserver(syncGCashPayment).observe(
+    document.getElementById("estimatedCost"),
+    {
+        childList: true,
+        characterData: true,
+        subtree: true
+    }
+);
+
+syncGCashPayment();
 
 </script>
 <script>

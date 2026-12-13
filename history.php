@@ -598,6 +598,7 @@ Queue Monitor</a>
 <a href="history.php">
 Transaction History</a>
 
+<?php include __DIR__ . "/components/account_details.php"; ?>
 <a href="logout.php">
 Logout</a>
 

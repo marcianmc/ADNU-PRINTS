@@ -873,6 +873,7 @@ Manage Requests</a>
 <a href="../dashboard.php">
 Student View</a>
 
+<?php include __DIR__ . "/../components/account_details.php"; ?>
 <a href="../logout.php">
 Logout</a>
 

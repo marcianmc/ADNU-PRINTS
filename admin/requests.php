@@ -29,6 +29,50 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+if (isset($_POST['mark_paid'])) {
+
+    if (!hash_equals(
+        $_SESSION['csrf_token'],
+        $_POST['csrf_token'] ?? ''
+    )) {
+        http_response_code(403);
+        exit("Invalid request token.");
+    }
+
+    $id = filter_var(
+        $_POST['request_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$id || $id < 1) {
+        http_response_code(400);
+        exit("Invalid request.");
+    }
+
+    $stmt = $conn->prepare(
+        "UPDATE print_requests AS target
+         JOIN print_requests AS source
+           ON target.user_id = source.user_id
+          AND (
+              target.id = source.id
+              OR (
+                  source.batch_id IS NOT NULL
+                  AND source.batch_id <> ''
+                  AND target.batch_id = source.batch_id
+              )
+          )
+         SET target.payment_status = 'Paid',
+             target.updated_at = NOW()
+         WHERE source.id = ?"
+    );
+
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $stmt->close();
+
+    header("Location: requests.php");
+    exit();
+}
 if (isset($_POST['update_status'])) {
 
     if (!hash_equals(
@@ -63,10 +107,15 @@ if (isset($_POST['update_status'])) {
         $conn,
         "UPDATE print_requests
          SET status = ?, updated_at = NOW()
-         WHERE id = ?"
+         WHERE id = ?
+AND (
+    payment_method <> 'GCash'
+    OR payment_status = 'Paid'
+    OR ? IN ('Pending', 'In Progress')
+)"
     );
 
-    mysqli_stmt_bind_param($stmt, "si", $status, $id);
+    mysqli_stmt_bind_param($stmt, "sis", $status, $id, $status);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
 
@@ -80,7 +129,7 @@ $pattern = '%' . $search . '%';
 
 $stmt = mysqli_prepare(
     $conn,
-    "SELECT pr.*, u.fullname, u.student_id
+    "SELECT pr.*, u.fullname
      FROM print_requests pr
      INNER JOIN users u ON pr.user_id = u.id
      WHERE u.fullname LIKE ?
@@ -655,6 +704,7 @@ ADNU-PRINTS
 <a href="dashboard.php">Dashboard</a>
 <a href="requests.php">Manage Requests</a>
 <a href="../dashboard.php">Student View</a>
+<?php include __DIR__ . "/../components/account_details.php"; ?>
 <a href="../logout.php">Logout</a>
 
 </div>
@@ -726,18 +776,100 @@ Queue #<?php echo $row['queue_number']; ?>
 
 </p>
 
-<p class="text-muted mb-1">
-Student ID:
-<?php echo htmlspecialchars($row['student_id'] ?? "N/A", ENT_QUOTES, "UTF-8"); ?>
-</p>
+<div class="border rounded p-3 mt-3 mb-3">
+
+    <p class="mb-2">
+        <strong>Payment Method:</strong>
+        <?php echo htmlspecialchars(
+            $row['payment_method'] ?? 'Cash',
+            ENT_QUOTES,
+            'UTF-8'
+        ); ?>
+    </p>
+
+    <p class="mb-2">
+        <strong>Payment Status:</strong>
+
+        <span class="badge <?php echo
+            ($row['payment_status'] === 'Paid')
+            ? 'bg-success' : 'bg-warning text-dark'; ?>">
+
+            <?php echo htmlspecialchars(
+                $row['payment_status'],
+                ENT_QUOTES,
+                'UTF-8'
+            ); ?>
+
+        </span>
+    </p>
+
+    <?php if ($row['payment_method'] === 'GCash') { ?>
+
+        <p class="mb-2">
+            <strong>GCash Reference:</strong>
+
+            <?php echo htmlspecialchars(
+                $row['payment_reference'] ?? 'N/A',
+                ENT_QUOTES,
+                'UTF-8'
+            ); ?>
+        </p>
+
+    <?php } ?>
+
+    <?php if ($row['payment_status'] !== 'Paid') { ?>
+
+        <form method="POST"
+              onsubmit="return confirm('Confirm that the full payment for this submission was received?');">
+
+            <input type="hidden" name="csrf_token"
+                value="<?php echo htmlspecialchars(
+                    $_SESSION['csrf_token'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ); ?>">
+
+            <input type="hidden" name="request_id"
+                value="<?php echo (int) $row['id']; ?>">
+
+            <button type="submit" name="mark_paid"
+                class="btn btn-success btn-sm w-100">
+                Verify / Mark as Paid
+            </button>
+
+        </form>
+
+    <?php } ?>
+
+</div>
 
 <p class="mb-1">
 <?php echo htmlspecialchars($row['filename'], ENT_QUOTES, "UTF-8"); ?>
 </p>
+<?php if (
+    $row['payment_method'] !== 'GCash' ||
+    $row['payment_status'] === 'Paid'
+) { ?>
+
 <a href="download.php?id=<?php echo (int) $row['id']; ?>"
    class="btn btn-outline-primary btn-sm mt-2 mb-3">
-    &#11015; Download File
+    Download File
 </a>
+
+<a href="download.php?id=<?php echo (int) $row['id']; ?>&amp;print=1"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="btn btn-primary btn-sm mt-2 mb-3">
+    Open &amp; Print
+</a>
+
+<?php } else { ?>
+
+<p class="text-warning mt-2">
+    Verify GCash payment to unlock printing.
+</p>
+
+<?php } ?>
 
 
 <p class="mb-1">

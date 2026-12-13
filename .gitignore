@@ -15,3 +15,9 @@ Thumbs.db
 /config/database.php
 !/uploads/.htaccess
 *.backup
+
+# Local files and credentials
+/ADNU-PRINTS
+/config/database.php
+/config/database.local.backup.php
+/vendor/

@@ -39,7 +39,7 @@ if (!$request_id || $request_id < 1) {
 
 $stmt = mysqli_prepare(
     $conn,
-    "SELECT filename, file_path
+    "SELECT filename, file_path, payment_method, payment_status
      FROM print_requests
      WHERE id = ?
      LIMIT 1"
@@ -56,6 +56,13 @@ if (!$document) {
     exit("Document not found.");
 }
 
+if (
+    $document['payment_method'] === 'GCash' &&
+    $document['payment_status'] !== 'Paid'
+) {
+    http_response_code(403);
+    exit("GCash payment must be verified first.");
+}
 $upload_dir = realpath(__DIR__ . '/../uploads');
 
 $stored_name = basename(
@@ -110,7 +117,13 @@ if (!$download_name || $download_name === '.' || $download_name === '..') {
 }
 
 header('Content-Type: ' . $mime_types[$extension]);
-header('Content-Disposition: attachment; filename="' . $download_name . '"');
+$inline = isset($_GET['print']) &&
+    in_array($extension, ['pdf', 'jpg', 'jpeg', 'png'], true);
+
+$disposition = $inline ? 'inline' : 'attachment';
+
+header('Content-Disposition: ' . $disposition .
+    '; filename="' . $download_name . '"');
 header('Content-Length: ' . filesize($file));
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: private, no-store');
