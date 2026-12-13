@@ -6,7 +6,6 @@ $message = "";
 if(isset($_POST['register'])){
 
     $fullname = mysqli_real_escape_string($conn, $_POST['fullname']);
-    $student_id = mysqli_real_escape_string($conn, $_POST['student_id']);
     $email = mysqli_real_escape_string($conn, $_POST['email']);
     $requested_role = $_POST['role'] ?? 'student';
 $role = in_array($requested_role, ['student', 'faculty'], true)
@@ -36,7 +35,6 @@ $role = in_array($requested_role, ['student', 'faculty'], true)
         INSERT INTO users
         (
             fullname,
-            student_id,
             email,
             password,
             role
@@ -44,7 +42,6 @@ $role = in_array($requested_role, ['student', 'faculty'], true)
         VALUES
         (
             '$fullname',
-            '$student_id',
             '$email',
             '$password',
             '$role'
@@ -537,22 +534,7 @@ body {
 
                 </div>
 
-                <div class="mb-3">
-
-                    <label for="student_id" class="form-label">
-                        Student / Employee ID
-                    </label>
-
-                    <input
-                        type="text"
-                        id="student_id"
-                        name="student_id"
-                        class="form-control"
-                        placeholder="Enter your ID number"
-                        required
-                    >
-
-                </div>
+                
 
                 <div class="mb-3">
 

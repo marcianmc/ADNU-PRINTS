@@ -728,7 +728,7 @@ Queue #<?php echo $row['queue_number']; ?>
 
 <p class="text-muted mb-1">
 Student ID:
-<?php echo htmlspecialchars($row['student_id'], ENT_QUOTES, "UTF-8"); ?>
+<?php echo htmlspecialchars($row['student_id'] ?? "N/A", ENT_QUOTES, "UTF-8"); ?>
 </p>
 
 <p class="mb-1">
