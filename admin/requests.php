@@ -123,6 +123,39 @@ AND (
     exit();
 }
 
+$filterStatuses = [
+    'All',
+    'Pending',
+    'In Progress',
+    'Printing',
+    'Ready for Pickup',
+    'Completed'
+];
+
+$statusFilter = $_GET['filter'] ?? 'All';
+
+if (!in_array($statusFilter, $filterStatuses, true)) {
+    $statusFilter = 'All';
+}
+
+$statusCounts = array_fill_keys($filterStatuses, 0);
+
+$countResult = $conn->query(
+    "SELECT status, COUNT(*) AS total
+     FROM print_requests GROUP BY status"
+);
+
+while ($countRow = $countResult->fetch_assoc()) {
+    $count = (int) $countRow['total'];
+
+    $statusCounts['All'] += $count;
+
+    if (isset($statusCounts[$countRow['status']]) &&
+        $countRow['status'] !== 'All') {
+        $statusCounts[$countRow['status']] = $count;
+    }
+}
+
 $search = trim($_GET['search'] ?? '');
 $search = substr($search, 0, 100);
 $pattern = '%' . $search . '%';
@@ -132,13 +165,16 @@ $stmt = mysqli_prepare(
     "SELECT pr.*, u.fullname
      FROM print_requests pr
      INNER JOIN users u ON pr.user_id = u.id
-     WHERE u.fullname LIKE ?
+     WHERE (
+        u.fullname LIKE ?
         OR pr.filename LIKE ?
         OR CAST(pr.queue_number AS CHAR) LIKE ?
+     )
+     AND (? = 'All' OR pr.status = ?)
      ORDER BY pr.queue_number ASC"
 );
 
-mysqli_stmt_bind_param($stmt, "sss", $pattern, $pattern, $pattern);
+mysqli_stmt_bind_param($stmt, "sssss", $pattern, $pattern, $pattern, $statusFilter, $statusFilter);
 mysqli_stmt_execute($stmt);
 $requests = mysqli_stmt_get_result($stmt);
 ?>
@@ -729,6 +765,11 @@ Update request status and monitor queue activity.
 
 <form method="GET">
 
+<input type="hidden" name="filter"
+value="<?php echo htmlspecialchars(
+    $statusFilter, ENT_QUOTES, 'UTF-8'
+); ?>">
+
 <div class="row">
 
 <div class="col-md-10">
@@ -755,6 +796,45 @@ Search
 </form>
 
 </div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+<?php foreach ($filterStatuses as $filterName): ?>
+
+    <a href="?<?php echo htmlspecialchars(
+        http_build_query([
+            'filter' => $filterName,
+            'search' => $search
+        ]),
+        ENT_QUOTES,
+        'UTF-8'
+    ); ?>"
+    class="btn btn-sm <?php echo
+        $statusFilter === $filterName
+        ? 'btn-primary'
+        : 'btn-outline-primary'; ?>">
+
+        <?php echo htmlspecialchars(
+            $filterName,
+            ENT_QUOTES,
+            'UTF-8'
+        ); ?>
+
+        (<?php echo $statusCounts[$filterName]; ?>)
+
+    </a>
+
+<?php endforeach; ?>
+
+</div>
+
+<?php if ($requests->num_rows === 0): ?>
+
+<div class="alert alert-info">
+    No matching print requests found.
+</div>
+
+<?php endif; ?>
 
 <?php while($row = mysqli_fetch_assoc($requests)){ ?>
 
