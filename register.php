@@ -1,66 +1,112 @@
 <?php
-include 'config/database.php';
+
+require_once __DIR__ . '/config/database.php';
 
 $message = "";
 
-if(isset($_POST['register'])){
+if (isset($_POST['register'])) {
 
-    $fullname = mysqli_real_escape_string($conn, $_POST['fullname']);
-    $email = mysqli_real_escape_string($conn, $_POST['email']);
+    $fullname = trim($_POST['fullname'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
     $role = 'student';
 
-    $password = password_hash(
-        $_POST['password'],
-        PASSWORD_DEFAULT
-    );
+    $error = "";
 
-    $check = mysqli_query(
-        $conn,
-        "SELECT * FROM users WHERE email='$email'"
-    );
+    if ($fullname === '' || $email === '' || $password === '') {
 
-    if(mysqli_num_rows($check) > 0){
+        $error = "Please complete all required fields.";
 
-        $message = "
-        <div class='alert alert-danger'>
-            Email already exists!
-        </div>";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-    }else{
+        $error = "Please enter a valid email address.";
 
-        $sql = "
-        INSERT INTO users
-        (
-            fullname,
-            email,
-            password,
-            role
-        )
-        VALUES
-        (
-            '$fullname',
-            '$email',
-            '$password',
-            '$role'
-        )
-        ";
+    } elseif (strlen($password) < 8) {
 
-        if(mysqli_query($conn,$sql)){
+        $error = "Password must contain at least 8 characters.";
 
-            header("Location: login.php?registered=1");
-exit();
+    } else {
 
-        }else{
+        try {
 
-            $message = "
-            <div class='alert alert-danger'>
-                Registration Failed!
-            </div>";
+            $check = $conn->prepare(
+                "SELECT id FROM users WHERE email = ? LIMIT 1"
+            );
+
+            $check->bind_param("s", $email);
+            $check->execute();
+            $check->store_result();
+
+            $exists = $check->num_rows > 0;
+
+            $check->close();
+
+            if ($exists) {
+
+                $error = "Email already exists! Please use another email address.";
+
+            } else {
+
+                $hashedPassword = password_hash(
+                    $password,
+                    PASSWORD_DEFAULT
+                );
+
+                $stmt = $conn->prepare(
+                    "INSERT INTO users
+                    (fullname, email, password, role)
+                    VALUES (?, ?, ?, ?)"
+                );
+
+                $stmt->bind_param(
+                    "ssss",
+                    $fullname,
+                    $email,
+                    $hashedPassword,
+                    $role
+                );
+
+                $success = $stmt->execute();
+
+                $stmt->close();
+
+                if ($success) {
+
+                    header("Location: login.php?registered=1");
+                    exit();
+
+                } else {
+
+                    $error = "Registration failed. Please try again.";
+
+                }
+            }
+
+        } catch (Throwable $e) {
+
+            error_log($e->getMessage());
+
+            if ((int) $e->getCode() === 1062) {
+
+                $error = "Email already exists! Please use another email address.";
+
+            } else {
+
+                $error = "Registration failed. Please try again.";
+
+            }
         }
+    }
+
+    if ($error !== "") {
+
+        $message = '<div class="alert alert-danger" role="alert">' .
+            htmlspecialchars($error, ENT_QUOTES, 'UTF-8') .
+            '</div>';
+
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
