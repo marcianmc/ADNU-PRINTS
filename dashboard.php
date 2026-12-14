@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/components/branding.php';
+
 session_start();
 
 if(!isset($_SESSION['user_id'])){
@@ -53,7 +55,7 @@ $current_queue = $queue_data['queue_number'] ?? '-';
 <html>
 <head>
 
-<title>ADNU-PRINTS Dashboard</title>
+<title>CAMPUS PRINTS Dashboard</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -599,9 +601,476 @@ body.adnu-dark .mobile-menu-toggle {
     }
 }
 </style>
+<style id="campus-sidebar-v3">
+
+.sidebar {
+    background: #192b57 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh;
+}
+
+.sidebar > a {
+    display: block;
+    color: #e8eeff;
+    padding: 13px 15px;
+    margin: 4px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar > a:hover {
+    background: #30477e;
+    color: #fff;
+}
+
+.campus-account-footer {
+    margin-top: auto !important;
+    padding: 12px;
+    width: 100%;
+}
+
+.campus-account-footer a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #fff !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.campus-account-footer a:hover {
+    background: rgba(255,255,255,.18);
+}
+
+@media (max-width: 767.98px) {
+    .campus-account-footer {
+        flex-shrink: 0;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/sidebar.css?v=3">
+<style id="campus-mobile-logo-v4">
+.mobile-app-brand img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=6">
+<script defer src="components/mobile-app.js?v=6"></script>
+
+<style id="cp-real-mobile-dashboard-v6">
+
+#cp-phone-dashboard {
+    display: none;
+}
+
+@media screen and (max-width: 767.98px) {
+
+    body.cp-dashboard-page {
+        --phone-bg: #f3f5fa;
+        --phone-card: #ffffff;
+        --phone-text: #192b57;
+        --phone-muted: #64748b;
+        --phone-line: #e4eaf3;
+    }
+
+    body.cp-dashboard-page.adnu-dark {
+        --phone-bg: #101827;
+        --phone-card: #1e293b;
+        --phone-text: #f1f5f9;
+        --phone-muted: #a8b5ca;
+        --phone-line: #334155;
+    }
+
+    body.cp-dashboard-page {
+        background: var(--phone-bg) !important;
+        overflow-x: hidden;
+    }
+
+    body.cp-dashboard-page .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    body.cp-dashboard-page .container-fluid > .row {
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Hide the old desktop dashboard sections. */
+
+    body.cp-dashboard-page .cp-dashboard-main >
+    :not(#cp-phone-dashboard):not(.cp-phone-recent) {
+        display: none !important;
+    }
+
+    /* Dedicated mobile content. */
+
+    body.cp-dashboard-page .cp-dashboard-main {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 0 0 100% !important;
+        margin: 0 !important;
+        padding: 20px 16px 28px !important;
+        background: var(--phone-bg) !important;
+    }
+
+    /* Remove the old navigation only when the
+       new app navigation is available. */
+
+    body.cp-dashboard-page.cp-app-student
+    #mobileSidebar.sidebar,
+
+    body.cp-dashboard-page.cp-app-student
+    .mobile-app-header,
+
+    body.cp-dashboard-page.cp-app-student
+    #mobileMenuOverlay {
+
+        display: none !important;
+    }
+
+    #cp-phone-dashboard {
+        display: block !important;
+        width: 100%;
+        max-width: 100%;
+        color: var(--phone-text);
+    }
+
+    .cp-phone-welcome {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .cp-phone-welcome > div {
+        min-width: 0;
+    }
+
+    .cp-phone-welcome h1 {
+        font-size: 25px !important;
+        line-height: 1.3 !important;
+        font-weight: 800 !important;
+        color: var(--phone-text) !important;
+        margin: 5px 0 6px !important;
+        overflow-wrap: anywhere;
+    }
+
+    .cp-phone-muted {
+        font-size: 13px !important;
+        line-height: 1.5;
+        color: var(--phone-muted) !important;
+    }
+
+    .cp-phone-theme {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--phone-line);
+        border-radius: 13px;
+        background: var(--phone-card);
+        color: var(--phone-text);
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    /* Hero banner */
+
+    .cp-phone-banner {
+        padding: 22px;
+        margin-bottom: 25px;
+        border-radius: 20px;
+        background: linear-gradient(
+            135deg, #192b57, #244681
+        );
+        color: #ffffff;
+        box-shadow: 0 8px 22px rgba(25,43,87,.12);
+    }
+
+    .cp-phone-banner-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .cp-phone-banner-top svg {
+        width: 52px;
+        height: 52px;
+        flex-shrink: 0;
+        color: #c6d7f8;
+    }
+
+    .cp-phone-banner h2 {
+        font-size: 24px !important;
+        font-weight: 800 !important;
+        line-height: 1.2;
+        color: #ffffff !important;
+        margin: 0 0 8px !important;
+    }
+
+    .cp-phone-banner p {
+        font-size: 13px;
+        color: #d2def3 !important;
+        margin: 0;
+    }
+
+    .cp-phone-print-button {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 22px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #192b57 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none !important;
+    }
+
+    .cp-phone-print-button span {
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    /* Statistics */
+
+    .cp-phone-section-title {
+        font-size: 17px !important;
+        font-weight: 750 !important;
+        color: var(--phone-text) !important;
+        margin: 0 0 14px !important;
+    }
+
+    .cp-phone-stats {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        margin: 0 0 22px !important;
+    }
+
+    .cp-phone-stat {
+        display: flex !important;
+        align-items: center !important;
+        gap: 13px !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        min-height: 82px;
+        padding: 16px;
+        border: 1px solid var(--phone-line);
+        border-radius: 16px;
+        background: var(--phone-card);
+        color: var(--phone-text);
+    }
+
+    .cp-phone-stat-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .cp-phone-stat-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .cp-phone-blue {
+        background: #e5edff;
+        color: #2563eb;
+    }
+
+    .cp-phone-orange {
+        background: #fff3d4;
+        color: #d97706;
+    }
+
+    .cp-phone-green {
+        background: #dcfce7;
+        color: #059669;
+    }
+
+    body.adnu-dark .cp-phone-blue {
+        background: #304568;
+        color: #93c5fd;
+    }
+
+    body.adnu-dark .cp-phone-orange {
+        background: #493919;
+        color: #fbbf24;
+    }
+
+    body.adnu-dark .cp-phone-green {
+        background: #164435;
+        color: #4ade80;
+    }
+
+    .cp-phone-stat-label {
+        flex: 1 1 auto;
+        min-width: 0 !important;
+        font-size: 14px !important;
+        font-weight: 600;
+        color: var(--phone-text);
+        line-height: 1.4;
+        white-space: normal !important;
+        word-break: normal !important;
+    }
+
+    .cp-phone-stat-number {
+        flex: 0 0 auto;
+        font-size: 28px !important;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--phone-text);
+    }
+
+    /* Queue information */
+
+    .cp-phone-queue {
+        width: 100%;
+        padding: 20px;
+        border: 1px solid var(--phone-line);
+        border-radius: 17px;
+        background: var(--phone-card);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .cp-phone-queue-number {
+        display: block;
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--phone-text);
+        margin-top: 5px;
+    }
+
+    .cp-phone-queue a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    body.adnu-dark .cp-phone-queue a {
+        color: #93c5fd;
+    }
+
+    /* Reuse the existing recent requests.
+       No additional database queries. */
+
+    body.cp-dashboard-page .cp-phone-recent {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent > .col-md-8,
+
+    body.cp-dashboard-page
+    .cp-phone-recent > .col-md-4 {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    body.cp-dashboard-page.cp-app-student
+    .cp-phone-recent > .col-md-4 {
+        display: none !important;
+    }
+
+    body.cp-dashboard-page .cp-phone-recent .card {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        border: 1px solid var(--phone-line) !important;
+        border-radius: 17px !important;
+        background: var(--phone-card) !important;
+        overflow: hidden;
+        box-shadow: none !important;
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent .card-header {
+        padding: 18px !important;
+        background: var(--phone-card) !important;
+        border-color: var(--phone-line);
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent .card-header h4 {
+        font-size: 17px !important;
+        font-weight: 750;
+        margin: 0;
+        color: var(--phone-text) !important;
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent .request-card {
+        padding: 16px !important;
+        margin-bottom: 12px;
+        background: var(--phone-bg) !important;
+        border: 1px solid var(--phone-line) !important;
+        border-radius: 12px !important;
+        overflow-wrap: anywhere;
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent .request-card h6 {
+        font-size: 14px !important;
+        line-height: 1.5;
+        color: var(--phone-text) !important;
+        font-weight: 700;
+    }
+
+    body.cp-dashboard-page
+    .cp-phone-recent .request-card p {
+        color: var(--phone-muted) !important;
+        font-size: 12px;
+    }
+
+    body.cp-dashboard-page.cp-app-student {
+        padding-bottom: calc(
+            90px + env(safe-area-inset-bottom, 0px)
+        ) !important;
+    }
+
+}
+
+</style>
+
 </head>
 
-<body>
+<body class="cp-dashboard-page">
 
 <div class="container-fluid">
 
@@ -609,8 +1078,8 @@ body.adnu-dark .mobile-menu-toggle {
 
 <div class="mobile-app-header">
     <div class="mobile-app-brand">
-        <img src="assets/images/ateneo-logo.png" alt="Ateneo Seal">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo(), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo Seal">
+        
     </div>
 
     <button
@@ -626,8 +1095,7 @@ body.adnu-dark .mobile-menu-toggle {
 </div>
 
 <div id="mobileMenuOverlay" class="mobile-menu-overlay"></div>
-<div class="col-md-2 sidebar p-0" id="mobileSidebar">
-
+<div class="col-md-2 sidebar p-0 cp-unified-sidebar" id="mobileSidebar">
 <button
     type="button"
     class="mobile-sidebar-close"
@@ -636,26 +1104,200 @@ body.adnu-dark .mobile-menu-toggle {
 >
     &times;
 </button>
-
-<div class="logo">
-ADNU-PRINTS
+<?php $sidebarMode = "student"; include __DIR__ . "/components/sidebar.php"; ?>
 </div>
 
-<div class="user-box">
-<h5><?php echo $_SESSION['fullname']; ?></h5>
-<small>Student Account</small>
-</div>
+<div class="col-md-10 main cp-dashboard-main">
 
-<a href="dashboard.php">Dashboard</a>
-<a href="submit_request.php">Submit Request</a>
-<a href="queue.php">Queue Monitor</a>
-<a href="history.php">Transaction History</a>
-<?php include __DIR__ . "/components/account_details.php"; ?>
-<a href="logout.php">Logout</a>
+<section id="cp-phone-dashboard">
 
-</div>
+    <div class="cp-phone-welcome">
 
-<div class="col-md-10 main">
+        <div>
+            <div class="cp-phone-muted">
+                Welcome back
+            </div>
+
+            <h1>
+                Hello,
+                <?= htmlspecialchars(
+                    $_SESSION['fullname'],
+                    ENT_QUOTES,
+                    'UTF-8'
+                ) ?>!
+            </h1>
+
+            <div class="cp-phone-muted">
+                Ready to print something today?
+            </div>
+        </div>
+
+        <button type="button"
+                id="cpPhoneTheme"
+                class="cp-phone-theme"
+                aria-label="Toggle color theme">
+
+            <span id="cpPhoneThemeIcon">&#9789;</span>
+
+        </button>
+
+    </div>
+
+    <section class="cp-phone-banner">
+
+        <div class="cp-phone-banner-top">
+
+            <div>
+                <h2>Print made easy.</h2>
+                <p>Upload. Print. Pick up.</p>
+            </div>
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M6 9V3h12v6"/>
+                <rect x="3" y="9" width="18"
+                      height="9" rx="2"/>
+                <rect x="6" y="14" width="12"
+                      height="8" rx="1"/>
+                <path d="M17 12h1"/>
+
+            </svg>
+
+        </div>
+
+        <a href="submit_request.php"
+           class="cp-phone-print-button">
+
+            <span>+</span> New Print Request
+
+        </a>
+
+    </section>
+
+    <h3 class="cp-phone-section-title">
+        Print Overview
+    </h3>
+
+    <div class="cp-phone-stats">
+
+        <article class="cp-phone-stat">
+
+            <div class="cp-phone-stat-icon cp-phone-blue">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <rect x="5" y="3" width="14"
+                          height="18" rx="2"/>
+                    <path d="M9 8h6M9 12h6M9 16h6"/>
+
+                </svg>
+
+            </div>
+
+            <div class="cp-phone-stat-label">
+                Total Requests
+            </div>
+
+            <strong class="cp-phone-stat-number">
+                <?= (int) $total_requests ?>
+            </strong>
+
+        </article>
+
+        <article class="cp-phone-stat">
+
+            <div class="cp-phone-stat-icon cp-phone-orange">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+
+                </svg>
+
+            </div>
+
+            <div class="cp-phone-stat-label">
+                Pending Requests
+            </div>
+
+            <strong class="cp-phone-stat-number">
+                <?= (int) $pending_requests ?>
+            </strong>
+
+        </article>
+
+        <article class="cp-phone-stat">
+
+            <div class="cp-phone-stat-icon cp-phone-green">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m8 12 3 3 5-6"/>
+
+                </svg>
+
+            </div>
+
+            <div class="cp-phone-stat-label">
+                Completed
+            </div>
+
+            <strong class="cp-phone-stat-number">
+                <?= (int) $completed_requests ?>
+            </strong>
+
+        </article>
+
+    </div>
+
+    <section class="cp-phone-queue">
+
+        <div>
+            <div class="cp-phone-muted">
+                Latest Queue Number
+            </div>
+
+            <strong class="cp-phone-queue-number">
+                <?= $current_queue === '-'
+                    ? '-'
+                    : '#' . htmlspecialchars(
+                        (string) $current_queue,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+            </strong>
+        </div>
+
+        <a href="queue.php">
+            View Queue &rsaquo;
+        </a>
+
+    </section>
+
+</section>
+
 
 <div class="dashboard-theme-toolbar">
     <button
@@ -749,8 +1391,7 @@ Your latest queue number
 
 </div>
 
-<div class="row mt-4">
-
+<div class="row mt-4 cp-phone-recent">
 <div class="col-md-8">
 
 <div class="card shadow border-0">
@@ -947,6 +1588,58 @@ localStorage.setItem("adnu-prints-theme", dark ? "dark" : "light");
 
 });
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const mobileButton =
+        document.getElementById("cpPhoneTheme");
+
+    const originalButton =
+        document.getElementById("dashboardThemeToggle");
+
+    const icon =
+        document.getElementById("cpPhoneThemeIcon");
+
+    if (!mobileButton || !originalButton || !icon) {
+        return;
+    }
+
+    function refreshIcon() {
+
+        const dark =
+            document.body.classList.contains("adnu-dark");
+
+        icon.textContent =
+            dark ? "\u2600" : "\u263E";
+
+        mobileButton.setAttribute(
+            "aria-label",
+            dark
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+        );
+    }
+
+    mobileButton.addEventListener("click", function () {
+
+        originalButton.click();
+
+        refreshIcon();
+    });
+
+    refreshIcon();
+
+    new MutationObserver(refreshIcon).observe(
+        document.body,
+        {
+            attributes: true,
+            attributeFilter: ["class"]
+        }
+    );
+
+});
+</script>
+
 </body>
 </html>
-```

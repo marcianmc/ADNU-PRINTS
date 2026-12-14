@@ -1,0 +1,146 @@
+.cp-unified-sidebar {
+    background: #192b57 !important;
+    color: #fff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 12px 16px !important;
+    min-height: 100vh;
+}
+
+.cp-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 6px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+.cp-sidebar-brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.cp-sidebar-brand strong {
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+.cp-sidebar-brand small {
+    display: block;
+    margin-top: 4px;
+    color: #b9c9e6;
+    font-size: 11px;
+}
+
+.cp-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+.cp-unified-sidebar .cp-nav-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    color: #eef3ff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 14px 12px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    width: 100% !important;
+}
+
+.cp-unified-sidebar .cp-nav-link:hover,
+.cp-unified-sidebar .cp-nav-link.cp-active {
+    color: white !important;
+    background: #30477e !important;
+}
+
+.cp-nav-icon {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.cp-sidebar-footer {
+    margin-top: auto !important;
+    padding-top: 22px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cp-profile > div {
+    margin: 0 !important;
+    padding: 13px !important;
+    background: #263b65 !important;
+    border-color: #50658a !important;
+}
+
+.cp-unified-sidebar .cp-logout {
+    background: #263b65 !important;
+}
+
+.cp-unified-sidebar .cp-return-admin {
+    background: #30477e !important;
+}
+
+@media (min-width: 768px) {
+    .cp-unified-sidebar {
+        position: sticky !important;
+        top: 0;
+        height: 100vh;
+        min-height: 100vh;
+        overflow-y: auto;
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cp-unified-sidebar {
+        overflow-y: auto !important;
+    }
+
+    .cp-sidebar-footer {
+        flex-shrink: 0;
+    }
+}
+
+/* CAMPUS PRINTS HORIZONTAL LOGO V4 */
+
+.cp-sidebar-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 22px 8px !important;
+    margin-bottom: 15px !important;
+    width: 100%;
+}
+
+.cp-sidebar-brand img {
+    display: block;
+    width: 190px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+
+.cp-sidebar-brand small {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}

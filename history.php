@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/components/branding.php';
+
 session_start();
 
 if(!isset($_SESSION['user_id'])){
@@ -549,9 +551,551 @@ body.adnu-dark .theme-button {
     }
 }
 </style>
+<style id="campus-sidebar-v3">
+
+.sidebar {
+    background: #192b57 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh;
+}
+
+.sidebar > a {
+    display: block;
+    color: #e8eeff;
+    padding: 13px 15px;
+    margin: 4px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar > a:hover {
+    background: #30477e;
+    color: #fff;
+}
+
+.campus-account-footer {
+    margin-top: auto !important;
+    padding: 12px;
+    width: 100%;
+}
+
+.campus-account-footer a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #fff !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.campus-account-footer a:hover {
+    background: rgba(255,255,255,.18);
+}
+
+@media (max-width: 767.98px) {
+    .campus-account-footer {
+        flex-shrink: 0;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/sidebar.css?v=3">
+<style id="campus-mobile-logo-v4">
+.mobile-app-brand img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=7">
+<script defer src="components/mobile-app.js?v=7"></script>
+
+<style id="cp-dedicated-history-v7">
+
+#cp-phone-history,
+.cp-history-mobile-records {
+    display: none;
+}
+
+@media screen and (max-width: 767.98px) {
+
+    body.cp-history-page {
+
+        --history-bg: #f3f5fa;
+        --history-card: #ffffff;
+        --history-text: #192b57;
+        --history-muted: #64748b;
+        --history-line: #e4eaf3;
+        --history-input: #f8fafc;
+
+        background: var(--history-bg) !important;
+    }
+
+    body.cp-history-page.adnu-dark {
+
+        --history-bg: #101827;
+        --history-card: #1e293b;
+        --history-text: #f1f5f9;
+        --history-muted: #a8b5ca;
+        --history-line: #334155;
+        --history-input: #26364d;
+    }
+
+    body.cp-history-page .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    body.cp-history-page .container-fluid > .row {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    body.cp-history-page .cp-history-main {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 0 0 100% !important;
+        margin: 0 !important;
+        padding: 22px 16px 30px !important;
+        background: var(--history-bg) !important;
+    }
+
+    body.cp-history-page.cp-app-student
+    #historySidebar.sidebar,
+
+    body.cp-history-page.cp-app-student
+    .mobile-app-header,
+
+    body.cp-history-page.cp-app-student
+    #historyMenuOverlay {
+        display: none !important;
+    }
+
+    /* Hide duplicate desktop sections */
+
+    .cp-history-main > .theme-toolbar,
+    .cp-history-main > h1,
+    .cp-history-main > p,
+    .cp-history-desktop-stats,
+    .cp-history-desktop-table {
+        display: none !important;
+    }
+
+    #cp-phone-history {
+        display: block !important;
+        width: 100%;
+    }
+
+    /* Page heading */
+
+    .cp-history-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .cp-history-heading > div {
+        min-width: 0;
+    }
+
+    .cp-history-heading h1 {
+        color: var(--history-text) !important;
+        font-size: 25px !important;
+        font-weight: 800 !important;
+        line-height: 1.25 !important;
+        margin: 0 0 7px !important;
+    }
+
+    .cp-history-heading p {
+        color: var(--history-muted) !important;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .cp-history-theme {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        font-size: 23px;
+        color: var(--history-text);
+        background: var(--history-card);
+        border: 1px solid var(--history-line);
+        border-radius: 13px;
+    }
+
+    /* Summary card */
+
+    .cp-history-summary {
+        width: 100%;
+        padding: 24px;
+        margin-bottom: 24px;
+        border-radius: 21px;
+        background: linear-gradient(
+            135deg,
+            #192b57,
+            #244681
+        );
+        color: white;
+        box-shadow: 0 8px 22px rgba(25,43,87,.12);
+    }
+
+    .cp-history-cost-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd8ef;
+    }
+
+    .cp-history-cost-label svg {
+        width: 27px;
+        height: 27px;
+        flex-shrink: 0;
+    }
+
+    .cp-history-total {
+        font-size: clamp(25px,8vw,36px);
+        line-height: 1.25;
+        font-weight: 800;
+        margin: 10px 0 23px;
+        color: white;
+        overflow-wrap: anywhere;
+    }
+
+    .cp-history-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 8px;
+        border-top: 1px solid rgba(255,255,255,.2);
+        padding-top: 18px;
+    }
+
+    .cp-history-summary-grid > div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .cp-history-summary-grid strong {
+        font-size: 23px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .cp-history-summary-grid span {
+        color: #cbd8ef;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    /* Existing search form */
+
+    body.cp-history-page .card-box {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        width: 100% !important;
+    }
+
+    body.cp-history-page .card-box > .card-body {
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    body.cp-history-page .card-box form {
+        margin-bottom: 25px !important;
+    }
+
+    body.cp-history-page .card-box .form-control {
+        width: 100% !important;
+        min-height: 49px !important;
+        font-size: 16px !important;
+        padding: 13px 16px !important;
+        border: 1px solid var(--history-line) !important;
+        border-radius: 12px !important;
+        background: var(--history-card) !important;
+        color: var(--history-text) !important;
+    }
+
+    body.cp-history-page
+    .card-box .form-control::placeholder {
+        color: var(--history-muted) !important;
+    }
+
+    /* Transaction cards */
+
+    .cp-history-mobile-records {
+        display: block !important;
+        width: 100%;
+    }
+
+    .cp-history-record-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .cp-history-record-heading h3 {
+        margin: 0;
+        font-size: 18px !important;
+        font-weight: 800;
+        color: var(--history-text) !important;
+    }
+
+    .cp-history-record-heading > span {
+        font-size: 12px;
+        color: var(--history-muted);
+    }
+
+    .cp-history-record {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 18px;
+        margin-bottom: 15px;
+        border-radius: 17px;
+        border: 1px solid var(--history-line);
+        background: var(--history-card);
+    }
+
+    .cp-history-record-top {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--history-line);
+    }
+
+    .cp-history-file-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        background: #e5edff;
+        color: #2563eb;
+        border-radius: 12px;
+    }
+
+    .cp-history-file-icon svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    body.adnu-dark .cp-history-file-icon {
+        background: #304568;
+        color: #93c5fd;
+    }
+
+    .cp-history-file-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .cp-history-file-info strong {
+        color: var(--history-text);
+        font-size: 14px;
+        line-height: 1.4;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cp-history-file-info > span {
+        color: var(--history-muted);
+        font-size: 12px;
+    }
+
+    .cp-history-record-price {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 17px 0;
+    }
+
+    .cp-history-record-price > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .cp-history-record-price > div > span {
+        color: var(--history-muted);
+        font-size: 12px;
+    }
+
+    .cp-history-record-price strong {
+        font-size: 22px;
+        color: var(--history-text);
+        font-weight: 800;
+    }
+
+    .cp-history-status {
+        border-radius: 9px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .cp-history-status.warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .cp-history-status.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .cp-history-status.info {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    body.adnu-dark .cp-history-status.warning {
+        background: #493919;
+        color: #fbbf24;
+    }
+
+    body.adnu-dark .cp-history-status.success {
+        background: #164435;
+        color: #4ade80;
+    }
+
+    body.adnu-dark .cp-history-status.info {
+        background: #304568;
+        color: #93c5fd;
+    }
+
+    /* Expandable information */
+
+    .cp-history-details summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 44px;
+        padding: 12px;
+        border: 1px solid var(--history-line);
+        border-radius: 10px;
+        color: var(--history-text);
+        background: var(--history-input);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .cp-history-details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .cp-history-details summary::after {
+        content: "\2304";
+        font-size: 19px;
+        line-height: 1;
+    }
+
+    .cp-history-details[open] summary::after {
+        transform: rotate(180deg);
+    }
+
+    .cp-history-detail-list {
+        padding-top: 10px;
+    }
+
+    .cp-history-detail-row {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--history-line);
+    }
+
+    .cp-history-detail-row:last-child {
+        border-bottom: 0;
+    }
+
+    .cp-history-detail-row span {
+        color: var(--history-muted);
+        font-size: 12px;
+    }
+
+    .cp-history-detail-row strong {
+        font-size: 14px;
+        color: var(--history-text);
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    /* Empty history */
+
+    .cp-history-empty {
+        padding: 30px 20px;
+        text-align: center;
+        border-radius: 17px;
+        background: var(--history-card);
+        border: 1px solid var(--history-line);
+    }
+
+    .cp-history-empty svg {
+        width: 42px;
+        height: 42px;
+        color: var(--history-muted);
+        margin-bottom: 15px;
+    }
+
+    .cp-history-empty h4 {
+        color: var(--history-text);
+        font-size: 17px;
+    }
+
+    .cp-history-empty p {
+        color: var(--history-muted);
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+    body.cp-history-page.cp-app-student {
+        padding-bottom: calc(
+            95px + env(safe-area-inset-bottom,0px)
+        ) !important;
+    }
+
+}
+
+</style>
+
 </head>
 
-<body>
+<body class="cp-history-page">
 
 <div class="container-fluid">
 
@@ -559,8 +1103,8 @@ body.adnu-dark .theme-button {
 
 <div class="mobile-app-header">
     <div class="mobile-app-brand">
-        <img src="assets/images/ateneo-logo.png" alt="Ateneo Seal">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo(), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo Seal">
+        
     </div>
 
     <button type="button" id="historyMenuToggle"
@@ -574,37 +1118,103 @@ body.adnu-dark .theme-button {
 
 <div class="mobile-menu-overlay" id="historyMenuOverlay"></div>
 
-<div class="col-md-2 sidebar p-4" id="historySidebar">
-
+<div class="col-md-2 sidebar p-4 cp-unified-sidebar" id="historySidebar">
 <button type="button" class="mobile-sidebar-close"
     id="historyMenuClose"
     aria-label="Close navigation menu">
     &times;
 </button>
-
-<h2 class="fw-bold mb-5">
-ADNU-PRINTS
-</h2>
-
-<a href="dashboard.php">
-Dashboard</a>
-
-<a href="submit_request.php">
-Submit Request</a>
-
-<a href="queue.php">
-Queue Monitor</a>
-
-<a href="history.php">
-Transaction History</a>
-
-<?php include __DIR__ . "/components/account_details.php"; ?>
-<a href="logout.php">
-Logout</a>
-
+<?php $sidebarMode = "student"; include __DIR__ . "/components/sidebar.php"; ?>
 </div>
 
-<div class="col-md-10 main">
+<div class="col-md-10 main cp-history-main">
+
+<section id="cp-phone-history">
+
+    <div class="cp-history-heading">
+
+        <div>
+
+            <h1>Transaction History</h1>
+
+            <p>View all your print requests.</p>
+
+        </div>
+
+        <button type="button"
+                id="cpHistoryTheme"
+                class="cp-history-theme"
+                aria-label="Toggle color theme">
+
+            <span id="cpHistoryThemeIcon">&#9789;</span>
+
+        </button>
+
+    </div>
+
+    <section class="cp-history-summary">
+
+        <div class="cp-history-cost-label">
+
+            <span>Total Printing Cost</span>
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <rect x="3" y="5" width="18"
+                      height="15" rx="3"/>
+
+                <path d="M3 9h18M16 13h5v4h-5z"/>
+
+            </svg>
+
+        </div>
+
+        <div class="cp-history-total">
+
+            &#8369;<?= number_format(
+                (float) $total_cost, 2
+            ) ?>
+
+        </div>
+
+        <div class="cp-history-summary-grid">
+
+            <div>
+
+                <strong><?= (int) $total_requests ?></strong>
+
+                <span>Requests</span>
+
+            </div>
+
+            <div>
+
+                <strong><?= (int) $completed ?></strong>
+
+                <span>Completed</span>
+
+            </div>
+
+            <div>
+
+                <strong><?= (int) $total_pages ?></strong>
+
+                <span>Pages</span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</section>
+
 
 <div class="theme-toolbar">
     <button type="button" id="historyThemeToggle"
@@ -622,7 +1232,7 @@ Transaction History
 View all your print requests.
 </p>
 
-<div class="row mb-4">
+<div class="row mb-4 cp-history-desktop-stats">
 
 <div class="col-md-3">
 
@@ -701,11 +1311,245 @@ type="text"
 name="search"
 class="form-control"
 placeholder="Search file name..."
-value="<?php echo $search; ?>">
+value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>">
 
 </form>
 
-<div class="table-responsive">
+
+<section class="cp-history-mobile-records">
+
+    <div class="cp-history-record-heading">
+
+        <h3>Print History</h3>
+
+        <span>
+            <?= mysqli_num_rows($query) ?> request(s)
+        </span>
+
+    </div>
+
+    <?php if (mysqli_num_rows($query) === 0): ?>
+
+        <div class="cp-history-empty">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 aria-hidden="true">
+
+                <rect x="5" y="3" width="14"
+                      height="18" rx="2"/>
+
+                <path d="M9 9h6M9 13h6"/>
+
+            </svg>
+
+            <h4>No requests found</h4>
+
+            <p>Your matching print requests will appear here.</p>
+
+        </div>
+
+    <?php endif; ?>
+
+    <?php while ($mobileRow = mysqli_fetch_assoc($query)): ?>
+
+        <?php
+
+        $mobileStatus = (string) $mobileRow['status'];
+
+        $mobileStatusClass = 'neutral';
+
+        switch (strtolower($mobileStatus)) {
+
+            case 'completed':
+                $mobileStatusClass = 'success';
+                break;
+
+            case 'ready':
+            case 'ready for pickup':
+                $mobileStatusClass = 'success';
+                break;
+
+            case 'pending':
+                $mobileStatusClass = 'warning';
+                break;
+
+            case 'printing':
+            case 'in progress':
+                $mobileStatusClass = 'info';
+                break;
+        }
+
+        $mobileFilename = (string) $mobileRow['filename'];
+
+        $mobileQueue = (string) $mobileRow['queue_number'];
+
+        $mobileDate = date(
+            'M d, Y',
+            strtotime($mobileRow['created_at'])
+        );
+
+        ?>
+
+        <article class="cp-history-record">
+
+            <div class="cp-history-record-top">
+
+                <div class="cp-history-file-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+
+                        <path d="M14 2v6h6M8 13h8M8 17h8"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="cp-history-file-info">
+
+                    <strong>
+
+                        <?= htmlspecialchars(
+                            $mobileFilename,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+
+                    </strong>
+
+                    <span>
+
+                        Queue #<?= htmlspecialchars(
+                            $mobileQueue,
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="cp-history-record-price">
+
+                <div>
+
+                    <span>Printing cost</span>
+
+                    <strong>
+
+                        &#8369;<?= number_format(
+                            (float) $mobileRow['estimated_cost'],
+                            2
+                        ) ?>
+
+                    </strong>
+
+                </div>
+
+                <span class="cp-history-status <?= $mobileStatusClass ?>">
+
+                    <?= htmlspecialchars(
+                        $mobileStatus,
+                        ENT_QUOTES,
+                        'UTF-8'
+                    ) ?>
+
+                </span>
+
+            </div>
+
+            <details class="cp-history-details">
+
+                <summary>View Details</summary>
+
+                <div class="cp-history-detail-list">
+
+                    <?php
+
+                    $mobileFields = [
+
+                        'Queue Number' => '#' . $mobileQueue,
+
+                        'File Name' => $mobileFilename,
+
+                        'Copies' => $mobileRow['copies'],
+
+                        'Pages' => $mobileRow['pages'],
+
+                        'Cost' => chr(0xE2) . chr(0x82) .
+                            chr(0xB1) . number_format(
+                                (float) $mobileRow['estimated_cost'],
+                                2
+                            ),
+
+                        'Status' => $mobileStatus,
+
+                        'Date' => $mobileDate
+                    ];
+
+                    foreach ($mobileFields as $label => $value):
+                    ?>
+
+                    <div class="cp-history-detail-row">
+
+                        <span>
+
+                            <?= htmlspecialchars(
+                                $label,
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
+                        </span>
+
+                        <strong>
+
+                            <?= htmlspecialchars(
+                                (string) $value,
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+
+                        </strong>
+
+                    </div>
+
+                    <?php endforeach; ?>
+
+                </div>
+
+            </details>
+
+        </article>
+
+    <?php endwhile; ?>
+
+</section>
+
+<?php
+
+// Reset the existing buffered query so the original
+// desktop table can display the same transaction records.
+
+if (mysqli_num_rows($query) > 0) {
+    mysqli_data_seek($query, 0);
+}
+
+?>
+
+<div class="table-responsive cp-history-desktop-table">
 
 <table class="table align-middle">
 
@@ -878,6 +1722,80 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const mobileButton =
+        document.getElementById("cpHistoryTheme");
+
+    const existingButton =
+        document.getElementById("historyThemeToggle");
+
+    const icon =
+        document.getElementById("cpHistoryThemeIcon");
+
+    if (!mobileButton || !existingButton || !icon) {
+        return;
+    }
+
+    function updateMobileThemeIcon() {
+
+        const dark =
+            document.body.classList.contains("adnu-dark");
+
+        icon.textContent =
+            dark ? "\u2600" : "\u263E";
+
+        mobileButton.setAttribute(
+            "aria-label",
+            dark
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+        );
+
+        mobileButton.setAttribute(
+            "aria-pressed",
+            String(dark)
+        );
+    }
+
+    mobileButton.addEventListener("click", function () {
+
+        existingButton.click();
+
+        updateMobileThemeIcon();
+    });
+
+    new MutationObserver(
+        updateMobileThemeIcon
+    ).observe(document.body, {
+
+        attributes: true,
+
+        attributeFilter: ["class"]
+
+    });
+
+    updateMobileThemeIcon();
+
+    document.querySelectorAll(
+        ".cp-history-details"
+    ).forEach(function (details) {
+
+        details.addEventListener("toggle", function () {
+
+            details.querySelector("summary").textContent =
+                details.open
+                    ? "Hide Details"
+                    : "View Details";
+        });
+    });
+
+});
+
+</script>
+
 </body>
 </html>
-```

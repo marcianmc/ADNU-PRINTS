@@ -21,3 +21,8 @@ Thumbs.db
 /config/database.php
 /config/database.local.backup.php
 /vendor/
+
+/config/google.php
+
+*.backup
+*.v6-backup

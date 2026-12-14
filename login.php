@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/components/branding.php';
+
 session_start();
 include 'config/database.php';
 
@@ -25,6 +27,7 @@ if(isset($_POST['login'])){
 
         if(password_verify($password, $user['password'])){
 
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['fullname'] = $user['fullname'];
             $_SESSION['role'] = $user['role'];
@@ -64,7 +67,7 @@ if(isset($_POST['login'])){
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Login | ADNU-PRINTS</title>
+<title>Login | CAMPUS PRINTS</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -528,17 +531,59 @@ body {
     }
 }
 </style>
+<style id="campus-horizontal-logo-v4">
+
+.site-header {
+    height: auto !important;
+    min-height: 90px !important;
+    padding: 8px 6% !important;
+}
+
+.site-header .brand {
+    display: flex;
+    align-items: center;
+}
+
+.site-header .university-logo {
+    width: 220px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+
+.login-layout,
+.register-layout {
+    min-height: calc(100vh - 100px);
+}
+
+@media (max-width: 768px) {
+
+    .site-header {
+        min-height: 70px !important;
+        padding: 7px 20px !important;
+    }
+
+    .site-header .university-logo {
+        width: 150px !important;
+        height: auto !important;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=2">
+<script defer src="components/mobile-app.js?v=2"></script>
 </head>
 
 <body>
 
 <header class="site-header">
     <a href="login.php" class="brand">
-        <img src="assets/images/ateneo-logo.png" alt="Ateneo de Naga University Seal" class="university-logo">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo("", "auth"), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo de Naga University Seal" class="university-logo">
+        
     </a>
 
-    <span class="header-caption">Campus printing made simple</span>
+    
 </header>
 
 <main class="login-layout">
@@ -650,7 +695,35 @@ body {
                 <span>OR</span>
             </div>
 
-            <div class="register-section">
+            <?php if (isset($_GET['google_error'])): ?>
+<div class="alert alert-danger">
+    <?php
+    $errors = [
+        'existing' => 'This email already has an account. Please use your regular login.',
+        'failed' => 'Google sign-in failed. Please try again.'
+    ];
+    echo $errors[$_GET['google_error']] ?? $errors['failed'];
+    ?>
+</div>
+<?php endif; ?>
+
+<a href="google_login.php"
+   class="btn w-100 mb-3"
+   style="display:flex; align-items:center;
+          justify-content:center; gap:12px;
+          padding:12px; background:#ffffff;
+          border:1px solid #dadce0;
+          border-radius:8px; color:#3c4043;
+          font-weight:600; font-size:14px;">
+
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+         alt=""
+         width="20"
+         height="20">
+
+    Continue with Google
+</a>
+<div class="register-section">
                 Don't have an account?
                 <a href="register.php">Register here</a>
             </div>

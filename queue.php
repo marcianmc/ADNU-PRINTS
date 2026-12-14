@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/components/branding.php';
+
 session_start();
 
 if(!isset($_SESSION['user_id'])){
@@ -541,6 +543,70 @@ body.adnu-dark .queue-banner {
     }
 }
 </style>
+<style id="campus-sidebar-v3">
+
+.sidebar {
+    background: #192b57 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh;
+}
+
+.sidebar > a {
+    display: block;
+    color: #e8eeff;
+    padding: 13px 15px;
+    margin: 4px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar > a:hover {
+    background: #30477e;
+    color: #fff;
+}
+
+.campus-account-footer {
+    margin-top: auto !important;
+    padding: 12px;
+    width: 100%;
+}
+
+.campus-account-footer a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #fff !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.campus-account-footer a:hover {
+    background: rgba(255,255,255,.18);
+}
+
+@media (max-width: 767.98px) {
+    .campus-account-footer {
+        flex-shrink: 0;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/sidebar.css?v=3">
+<style id="campus-mobile-logo-v4">
+.mobile-app-brand img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=5">
+<script defer src="components/mobile-app.js?v=5"></script>
 </head>
 
 <body>
@@ -551,8 +617,8 @@ body.adnu-dark .queue-banner {
 
 <div class="mobile-app-header">
     <div class="mobile-app-brand">
-        <img src="assets/images/ateneo-logo.png" alt="Ateneo Seal">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo(), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo Seal">
+        
     </div>
 
     <button type="button" class="mobile-menu-toggle"
@@ -566,24 +632,12 @@ body.adnu-dark .queue-banner {
 
 <div class="mobile-menu-overlay" id="queueMenuOverlay"></div>
 
-<div class="col-md-2 sidebar p-4" id="queueSidebar">
-
+<div class="col-md-2 sidebar p-4 cp-unified-sidebar" id="queueSidebar">
 <button type="button" class="mobile-sidebar-close"
     id="queueMenuClose" aria-label="Close navigation menu">
     &times;
 </button>
-
-<h2 class="fw-bold mb-5">
-ADNU-PRINTS
-</h2>
-
-<a href="dashboard.php">Dashboard</a>
-<a href="submit_request.php">Submit Request</a>
-<a href="queue.php">Queue Monitor</a>
-<a href="history.php">Transaction History</a>
-<?php include __DIR__ . "/components/account_details.php"; ?>
-<a href="logout.php">Logout</a>
-
+<?php $sidebarMode = "student"; include __DIR__ . "/components/sidebar.php"; ?>
 </div>
 
 <div class="col-md-10 main">
@@ -1249,6 +1303,70 @@ body.adnu-dark .queue-banner {
     }
 }
 </style>
+<style id="campus-sidebar-v3">
+
+.sidebar {
+    background: #192b57 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100vh;
+}
+
+.sidebar > a {
+    display: block;
+    color: #e8eeff;
+    padding: 13px 15px;
+    margin: 4px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sidebar > a:hover {
+    background: #30477e;
+    color: #fff;
+}
+
+.campus-account-footer {
+    margin-top: auto !important;
+    padding: 12px;
+    width: 100%;
+}
+
+.campus-account-footer a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.08);
+    color: #fff !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.campus-account-footer a:hover {
+    background: rgba(255,255,255,.18);
+}
+
+@media (max-width: 767.98px) {
+    .campus-account-footer {
+        flex-shrink: 0;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/sidebar.css?v=3">
+<style id="campus-mobile-logo-v4">
+.mobile-app-brand img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=5">
+<script defer src="components/mobile-app.js?v=5"></script>
 </head>
 
 <body>
@@ -1259,8 +1377,8 @@ body.adnu-dark .queue-banner {
 
 <div class="mobile-app-header">
     <div class="mobile-app-brand">
-        <img src="assets/images/ateneo-logo.png" alt="Ateneo Seal">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo(), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo Seal">
+        
     </div>
 
     <button type="button" class="mobile-menu-toggle"
@@ -1274,24 +1392,12 @@ body.adnu-dark .queue-banner {
 
 <div class="mobile-menu-overlay" id="queueMenuOverlay"></div>
 
-<div class="col-md-2 sidebar p-4" id="queueSidebar">
-
+<div class="col-md-2 sidebar p-4 cp-unified-sidebar" id="queueSidebar">
 <button type="button" class="mobile-sidebar-close"
     id="queueMenuClose" aria-label="Close navigation menu">
     &times;
 </button>
-
-<h2 class="fw-bold mb-5">
-ADNU-PRINTS
-</h2>
-
-<a href="dashboard.php">Dashboard</a>
-<a href="submit_request.php">Submit Request</a>
-<a href="queue.php">Queue Monitor</a>
-<a href="history.php">Transaction History</a>
-<?php include __DIR__ . "/components/account_details.php"; ?>
-<a href="logout.php">Logout</a>
-
+<?php $sidebarMode = "student"; include __DIR__ . "/components/sidebar.php"; ?>
 </div>
 
 <div class="col-md-10 main">

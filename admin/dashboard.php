@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../components/branding.php';
+
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
@@ -830,6 +832,18 @@ body.adnu-dark .activity-column:nth-child(6) .activity-bar {
     }
 }
 </style>
+<link rel="stylesheet" href="../components/sidebar.css?v=3">
+<style id="campus-mobile-logo-v4">
+.mobile-app-brand img {
+    width: 150px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+</style>
+<link rel="stylesheet" href="../components/mobile-app.css?v=2">
+<script defer src="../components/mobile-app.js?v=2"></script>
 </head>
 
 <body>
@@ -840,8 +854,8 @@ body.adnu-dark .activity-column:nth-child(6) .activity-bar {
 
 <div class="mobile-app-header">
     <div class="mobile-app-brand">
-        <img src="../assets/images/ateneo-logo.png" alt="Ateneo Seal">
-        <span>ADNU-PRINTS</span>
+        <img src="<?= htmlspecialchars(campusLogo("../"), ENT_QUOTES, "UTF-8") ?>" alt="Ateneo Seal">
+        
     </div>
 
     <button type="button" id="adminMenuToggle"
@@ -855,34 +869,12 @@ body.adnu-dark .activity-column:nth-child(6) .activity-bar {
 
 <div class="mobile-menu-overlay" id="adminMenuOverlay"></div>
 
-<div class="col-md-2 sidebar p-0" id="adminSidebar">
-
+<div class="col-md-2 sidebar p-0 cp-unified-sidebar" id="adminSidebar">
 <button type="button" class="mobile-sidebar-close"
     id="adminMenuClose" aria-label="Close admin menu">
     &times;
 </button>
-
-<div class="logo">
-ADNU-PRINTS
-</div>
-<a href="dashboard.php">Dashboard</a>
-
-<a href="requests.php">
-Manage Requests</a>
-
-<a href="../dashboard.php">
-Student View</a>
-
-<?php include __DIR__ . "/../components/account_details.php"; ?>
-<a href="../logout.php">
-Logout</a>
-
-<?php if(isset($_SESSION['role']) && $_SESSION['role'] == 'admin'){ ?>
-
-
-<?php } ?>
-
-
+<?php $sidebarMode = "admin"; include __DIR__ . "/../components/sidebar.php"; ?>
 </div>
 
 <div class="col-md-10 main">
@@ -1115,6 +1107,7 @@ Queue #<?php echo $row['queue_number']; ?>
 class="btn btn-primary w-100 mb-2">
 Manage Requests
 </a>
+<a href="settings.php">System Settings</a>
 
 <a href="dashboard.php"
 class="btn btn-success w-100 mb-2">

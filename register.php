@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/components/branding.php';
+
+session_start();
 
 require_once __DIR__ . '/config/database.php';
 
@@ -9,6 +12,8 @@ if (isset($_POST['register'])) {
     $fullname = trim($_POST['fullname'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
+    $student_id = trim($_POST['student_id'] ?? '');
+    $contact_number = trim($_POST['contact_number'] ?? '');
     $role = 'student';
 
     $error = "";
@@ -17,9 +22,24 @@ if (isset($_POST['register'])) {
 
         $error = "Please complete all required fields.";
 
+    } elseif (
+        $student_id === '' ||
+        strlen($student_id) > 20
+    ) {
+
+        $error = "Please enter a valid Student ID.";
+
+    } elseif (!preg_match('/^(09[0-9]{9}|\+639[0-9]{9})$/', $contact_number)) {
+
+        $error = "Please enter a valid Philippine mobile number.";
+
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
         $error = "Please enter a valid email address.";
+
+    } elseif ($password !== ($_POST['confirm_password'] ?? '')) {
+
+        $error = "Passwords do not match.";
 
     } elseif (strlen($password) < 8) {
 
@@ -54,16 +74,18 @@ if (isset($_POST['register'])) {
 
                 $stmt = $conn->prepare(
                     "INSERT INTO users
-                    (fullname, email, password, role)
-                    VALUES (?, ?, ?, ?)"
+                    (fullname, email, password, role, student_id, contact_number)
+                    VALUES (?, ?, ?, ?, ?, ?)"
                 );
 
                 $stmt->bind_param(
-                    "ssss",
+                    "ssssss",
                     $fullname,
                     $email,
                     $hashedPassword,
-                    $role
+                    $role,
+                    $student_id,
+                    $contact_number
                 );
 
                 $success = $stmt->execute();
@@ -72,7 +94,13 @@ if (isset($_POST['register'])) {
 
                 if ($success) {
 
-                    header("Location: login.php?registered=1");
+                    session_regenerate_id(true);
+
+                    $_SESSION['user_id'] = (int) $conn->insert_id;
+                    $_SESSION['fullname'] = $fullname;
+                    $_SESSION['role'] = 'student';
+
+                    header("Location: dashboard.php");
                     exit();
 
                 } else {
@@ -113,7 +141,7 @@ if (isset($_POST['register'])) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Register | ADNU-PRINTS</title>
+<title>Register | CAMPUS PRINTS</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -475,6 +503,48 @@ body {
 }
 
 </style>
+<style id="campus-horizontal-logo-v4">
+
+.site-header {
+    height: auto !important;
+    min-height: 90px !important;
+    padding: 8px 6% !important;
+}
+
+.site-header .brand {
+    display: flex;
+    align-items: center;
+}
+
+.site-header .university-logo {
+    width: 220px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 687 / 263;
+    object-fit: contain !important;
+}
+
+.login-layout,
+.register-layout {
+    min-height: calc(100vh - 100px);
+}
+
+@media (max-width: 768px) {
+
+    .site-header {
+        min-height: 70px !important;
+        padding: 7px 20px !important;
+    }
+
+    .site-header .university-logo {
+        width: 150px !important;
+        height: auto !important;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="components/mobile-app.css?v=2">
+<script defer src="components/mobile-app.js?v=2"></script>
 </head>
 
 <body>
@@ -484,18 +554,16 @@ body {
     <a href="login.php" class="brand">
 
         <img
-            src="assets/images/ateneo-logo.png"
+            src="<?= htmlspecialchars(campusLogo("", "auth"), ENT_QUOTES, "UTF-8") ?>"
             alt="Ateneo de Naga University Seal"
             class="university-logo"
         >
 
-        <span>ADNU-PRINTS</span>
+        
 
     </a>
 
-    <span class="header-caption">
-        Campus printing made simple
-    </span>
+    
 
 </header>
 
@@ -550,12 +618,36 @@ body {
             <h2>Create Account</h2>
 
             <p class="subtitle">
-                Join ADNU-PRINTS and start printing smarter.
+                Join CAMPUS PRINTS and start printing smarter.
             </p>
 
             <?php echo $message; ?>
 
-            <form method="POST">
+            <a href="google_login.php"
+   class="btn w-100 mb-3"
+   style="display:flex;align-items:center;
+          justify-content:center;gap:12px;
+          padding:12px;background:#fff;
+          border:1px solid #dadce0;
+          border-radius:8px;color:#3c4043;
+          font-size:14px;font-weight:600;">
+
+    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+         alt="" width="20" height="20">
+
+    Continue with Google
+</a>
+
+<div style="display:flex;align-items:center;
+            gap:12px;margin:18px 0;
+            color:#94a3b8;font-size:12px;">
+
+    <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+    OR
+    <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+
+</div>
+<form method="POST">
 
                 <div class="mb-3">
 
@@ -578,8 +670,34 @@ body {
                 
 
                 <div class="mb-3">
+    <label for="student_id" class="form-label">
+        Student ID
+    </label>
 
-                    <label for="email" class="form-label">
+    <input type="text"
+           id="student_id"
+           name="student_id"
+           class="form-control"
+           placeholder="Enter your student ID"
+           maxlength="20"
+           required>
+</div>
+
+<div class="mb-3">
+    <label for="contact_number" class="form-label">
+        Contact Number
+    </label>
+
+    <input type="tel"
+           id="contact_number"
+           name="contact_number"
+           class="form-control"
+           placeholder="09XXXXXXXXX"
+           maxlength="13"
+           autocomplete="tel"
+           required>
+</div>
+<div class="mb-3"><label for="email" class="form-label">
                         Email Address
                     </label>
 
@@ -615,9 +733,20 @@ body {
 
                 </div>
 
-                <button
-                    type="submit"
-                    name="register"
+                <div class="mb-4">
+    <label for="confirm_password" class="form-label">
+        Confirm Password
+    </label>
+    <input type="password"
+           id="confirm_password"
+           name="confirm_password"
+           class="form-control"
+           placeholder="Re-enter your password"
+           autocomplete="new-password"
+           minlength="8"
+           required>
+</div>
+<button type="submit" name="register"
                     class="btn btn-register"
                 >
                     Create Account
